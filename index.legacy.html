@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Discover Your Frequency — Amazon Music</title>
+  <style>
+    @font-face {
+      font-family: "Ember Modern";
+      src: url("./assets/fonts/EmberModernDisplayStd-Regular.woff2") format("woff2");
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Ember Modern";
+      src: url("./assets/fonts/EmberModernDisplayStd-Bold.woff2") format("woff2");
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Amazon Ember";
+      src: url("./assets/fonts/AmazonEmber_Rg.ttf") format("truetype");
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    :root {
+      /* Bauhaus / Amazon Music tokens from Figma */
+      --color-base: #14191a;
+      --color-accent: #25d1da;
+      --color-primary: #ffffff;
+      --color-secondary: #000000;
+      --color-error: #f45e21;
+      --glass-2: rgba(255, 255, 255, 0.15);
+      --glass-3: rgba(255, 255, 255, 0.30);
+      --border-secondary: rgba(255, 255, 255, 0.60);
+      --text-muted: rgba(255, 255, 255, 0.75);
+
+      --spacer-50: 2px;
+      --spacer-100: 4px;
+      --spacer-200: 8px;
+      --spacer-300: 12px;
+      --spacer-400: 16px;
+      --spacer-500: 24px;
+      --spacer-600: 32px;
+      --spacer-700: 48px;
+      --spacer-800: 64px;
+
+      --radius-full: 9999px;
+      --page-inset: 20px;
+      --border-md: 2px;
+
+      --font-headline: "Ember Modern", "Amazon Ember", Arial, sans-serif;
+      --font-body: "Amazon Ember", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--color-secondary);
+    }
+
+    body {
+      font-family: var(--font-body);
+      color: var(--color-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Phone frame */
+    .app {
+      max-width: 393px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: linear-gradient(180deg, var(--color-secondary) 0%, var(--color-base) 100%);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Status bar */
+    .status-bar {
+      height: 50px;
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      position: relative;
+      z-index: 2;
+      flex-shrink: 0;
+    }
+
+    .status-frame {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .status-time,
+    .status-levels {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .status-time {
+      padding-left: 16px;
+      padding-right: 6px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 22px;
+    }
+
+    .dynamic-island-space {
+      width: 124px;
+      height: 10px;
+      flex-shrink: 0;
+    }
+
+    .status-levels {
+      gap: 7px;
+      padding-left: 6px;
+      padding-right: 16px;
+    }
+
+    .status-levels img {
+      display: block;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .status-cellular { width: 19.2px; height: 12.226px; }
+    .status-wifi { width: 17.142px; height: 12.328px; }
+    .status-battery { width: 27.328px; height: 13px; }
+
+    /* Top App Bar — Figma component 3302:10359 */
+    .top-bar {
+      width: 100%;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      gap: var(--spacer-400);
+      position: relative;
+      z-index: 2;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .app-bar-action {
+      width: 52px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .app-bar-action.leading { padding-left: 4px; }
+    .app-bar-action.trailing {
+      justify-content: flex-end;
+      padding-right: 4px;
+    }
+
+    .icon-btn {
+      width: 48px;
+      height: 48px;
+      border: none;
+      background: transparent;
+      color: var(--color-primary);
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .icon-btn:hover { background: var(--glass-2); }
+
+    .icon-btn img {
+      display: block;
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+    }
+
+    .app-bar-center {
+      min-width: 0;
+      height: 48px;
+      flex: 1 1 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-image {
+      display: block;
+      width: 128px;
+      height: auto;
+    }
+
+    /* Screens */
+    .screen {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      position: relative;
+      z-index: 1;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .screen.active { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Intro */
+    .intro-content {
+      flex: 1;
+      padding: var(--spacer-700) var(--page-inset) var(--spacer-600);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--spacer-500);
+    }
+
+    .eyebrow {
+      font-family: var(--font-headline);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      text-transform: uppercase;
+      color: var(--color-accent);
+    }
+
+    .headline {
+      font-family: var(--font-headline);
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: 0.4px;
+    }
+
+    .subhead {
+      font-size: 16px;
+      line-height: 1.4;
+      letter-spacing: -0.2px;
+      color: var(--text-muted);
+      max-width: 320px;
+    }
+
+    /* Quiz */
+    .quiz-content {
+      flex: 1;
+      min-height: 0;
+      padding: var(--spacer-500) var(--page-inset) var(--spacer-300);
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacer-400);
+    }
+
+    .progress {
+      display: flex;
+      gap: var(--spacer-200);
+      flex-shrink: 0;
+    }
+
+    .progress-dot {
+      flex: 1;
+      height: 3px;
+      border-radius: var(--radius-full);
+      background: var(--glass-2);
+      transition: background 0.3s;
+    }
+
+    .progress-dot.done,
+    .progress-dot.current { background: var(--color-accent); }
+
+    .question-meta {
+      font-family: var(--font-headline);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .question-text {
+      font-family: var(--font-headline);
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: 0.3px;
+    }
+
+    .dial-stage {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--spacer-200);
+      user-select: none;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+
+    .dial-shell {
+      position: relative;
+      width: 100%;
+      max-width: 360px;
+      height: 248px;
+      overflow: hidden;
+    }
+
+    .dial-labels {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-between;
+      gap: 48px;
+      padding: 0 2px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .dial-label {
+      width: calc(50% - 24px);
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: -0.1px;
+      color: rgba(255, 255, 255, 0.72);
+      opacity: 0.88;
+      transition: color 0.3s ease, opacity 0.3s ease, text-shadow 0.3s ease;
+      line-height: 1.35;
+    }
+
+    .dial-label.left { text-align: left; }
+    .dial-label.right { text-align: right; }
+
+    .dial-shell.has-selection .dial-label {
+      opacity: 0.28;
+      color: rgba(255, 255, 255, 0.55);
+      text-shadow: none;
+    }
+
+    .dial-shell.has-selection .dial-label.active {
+      opacity: 1;
+      color: #fff;
+      text-shadow: 0 0 18px rgba(37, 209, 218, 0.45);
+    }
+
+    .dial-notch {
+      position: absolute;
+      top: 108px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      z-index: 4;
+      pointer-events: none;
+      transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .dial-notch.left { left: 54px; }
+    .dial-notch.right { right: 54px; }
+
+    .dial-shell.has-selection .dial-notch:not(.active) {
+      opacity: 0.35;
+      box-shadow: none;
+    }
+
+    .dial-notch.active {
+      background: var(--color-accent);
+      box-shadow: 0 0 14px rgba(37, 209, 218, 0.85);
+      transform: scale(1.25);
+      opacity: 1;
+    }
+
+    .vinyl {
+      position: absolute;
+      left: 50%;
+      top: 88px;
+      width: 320px;
+      height: 320px;
+      margin-left: -160px;
+      border-radius: 50%;
+      cursor: grab;
+      transform-origin: center center;
+      will-change: transform;
+      background:
+        radial-gradient(circle at center, #0a0a0a 0 18px, transparent 19px),
+        radial-gradient(circle at center, #25d1da 0 8px, transparent 9px),
+        repeating-radial-gradient(
+          circle at center,
+          #171b1c 0 2px,
+          #101314 3px,
+          #1c2224 5px
+        );
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.08),
+        0 18px 40px rgba(0, 0, 0, 0.55),
+        inset 0 0 40px rgba(0, 0, 0, 0.45);
+      transition: box-shadow 0.3s ease;
+    }
+
+    .vinyl::before {
+      content: "";
+      position: absolute;
+      inset: 54px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 35% 30%, rgba(37, 209, 218, 0.18), transparent 45%),
+        linear-gradient(145deg, #242a2c 0%, #121617 55%, #1a2022 100%);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+
+    .vinyl::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        rgba(255, 255, 255, 0.05) 40deg,
+        transparent 80deg,
+        transparent 180deg,
+        rgba(255, 255, 255, 0.04) 220deg,
+        transparent 260deg
+      );
+      pointer-events: none;
+    }
+
+    .vinyl.is-dragging { cursor: grabbing; }
+
+    .vinyl.is-locked-left {
+      box-shadow:
+        0 0 0 1px rgba(37, 209, 218, 0.4),
+        -28px 10px 50px rgba(37, 209, 218, 0.4),
+        10px 18px 34px rgba(0, 0, 0, 0.45),
+        inset 0 0 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .vinyl.is-locked-right {
+      box-shadow:
+        0 0 0 1px rgba(37, 209, 218, 0.4),
+        28px 10px 50px rgba(37, 209, 218, 0.4),
+        -10px 18px 34px rgba(0, 0, 0, 0.45),
+        inset 0 0 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .vinyl-grip {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      width: 54px;
+      height: 54px;
+      margin-left: -27px;
+      border-radius: 50%;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      background: rgba(20, 25, 26, 0.92);
+      border: 2px solid var(--color-accent);
+      box-shadow:
+        0 0 0 6px rgba(37, 209, 218, 0.12),
+        0 8px 20px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      animation: gripPulse 1.8s ease-in-out infinite;
+    }
+
+    .vinyl.is-dragging .vinyl-grip,
+    .vinyl.is-locked-left .vinyl-grip,
+    .vinyl.is-locked-right .vinyl-grip {
+      animation: none;
+      box-shadow:
+        0 0 0 6px rgba(37, 209, 218, 0.2),
+        0 8px 20px rgba(0, 0, 0, 0.45),
+        0 0 24px rgba(37, 209, 218, 0.35);
+    }
+
+    .vinyl-grip-icon {
+      width: 18px;
+      height: 18px;
+      color: var(--color-accent);
+    }
+
+    @keyframes gripPulse {
+      0%, 100% {
+        box-shadow:
+          0 0 0 6px rgba(37, 209, 218, 0.12),
+          0 8px 20px rgba(0, 0, 0, 0.45);
+      }
+      50% {
+        box-shadow:
+          0 0 0 10px rgba(37, 209, 218, 0.22),
+          0 8px 20px rgba(0, 0, 0, 0.45),
+          0 0 28px rgba(37, 209, 218, 0.4);
+      }
+    }
+
+    .vinyl-hub {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 78px;
+      height: 78px;
+      margin: -39px 0 0 -39px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      z-index: 2;
+      background: #0d1112;
+      border: 1px solid rgba(37, 209, 218, 0.35);
+      color: var(--color-accent);
+      font-family: var(--font-headline);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    .dial-hint {
+      font-size: 11px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.4);
+      margin-top: 2px;
+    }
+
+    /* Result */
+    .result-content {
+      flex: 1;
+      padding: var(--spacer-600) var(--page-inset);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: var(--spacer-500);
+    }
+
+    .result-badge {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      margin-top: var(--spacer-400);
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 0 48px rgba(37, 209, 218, 0.28);
+    }
+
+    .result-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .result-label {
+      font-family: var(--font-headline);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      text-transform: uppercase;
+      color: var(--color-accent);
+    }
+
+    .result-name {
+      font-family: var(--font-headline);
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: 0.4px;
+    }
+
+    .result-tagline {
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      max-width: 300px;
+    }
+
+    .result-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--spacer-200);
+      justify-content: center;
+      margin-top: var(--spacer-200);
+    }
+
+    .tag {
+      padding: var(--spacer-200) var(--spacer-300);
+      border-radius: var(--radius-full);
+      background: var(--glass-2);
+      border: 1px solid var(--glass-3);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1px;
+      color: var(--text-muted);
+      text-transform: capitalize;
+    }
+
+    /* Footer / CTA */
+    .footer {
+      padding: var(--spacer-400) var(--page-inset) calc(var(--spacer-600) + env(safe-area-inset-bottom));
+      position: relative;
+      z-index: 2;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 48px;
+      padding: var(--spacer-300);
+      border: none;
+      border-radius: var(--radius-full);
+      background: var(--color-accent);
+      color: var(--color-secondary);
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 20px;
+      letter-spacing: 0;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      height: 48px;
+      padding: var(--spacer-300);
+      margin-top: var(--spacer-300);
+      border: var(--border-md) solid var(--color-accent);
+      border-radius: var(--radius-full);
+      background: transparent;
+      color: var(--color-accent);
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 20px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-secondary:hover { background: rgba(37, 209, 218, 0.1); }
+
+    .hidden { display: none !important; }
+
+    /* Onboarding: genres + artists */
+    .onboarding-progress {
+      height: 3px;
+      margin: 0 var(--page-inset) var(--spacer-400);
+      border-radius: var(--radius-full);
+      background: var(--glass-2);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .onboarding-progress-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: var(--color-accent);
+      transition: width 0.35s ease;
+    }
+
+    .onboarding-content {
+      flex: 1;
+      min-height: 0;
+      padding: var(--spacer-200) var(--page-inset) var(--spacer-400);
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacer-400);
+      overflow: hidden;
+    }
+
+    .onboarding-title {
+      font-family: var(--font-headline);
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: 0.2px;
+    }
+
+    .onboarding-sub {
+      font-size: 15px;
+      line-height: 1.35;
+      color: var(--text-muted);
+      margin-top: calc(var(--spacer-200) * -1);
+    }
+
+    .genre-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      overflow-y: auto;
+      padding-bottom: var(--spacer-400);
+      align-content: flex-start;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .genre-pill {
+      border: none;
+      border-radius: var(--radius-full);
+      padding: 10px 16px;
+      background: #2a2f30;
+      color: var(--color-primary);
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, transform 0.15s;
+    }
+
+    .genre-pill:hover { background: #353b3c; }
+    .genre-pill.selected {
+      background: var(--color-accent);
+      color: var(--color-secondary);
+    }
+    .genre-pill:active { transform: scale(0.97); }
+
+    .artist-tabs {
+      display: flex;
+      gap: var(--spacer-500);
+      overflow-x: auto;
+      border-bottom: 1px solid var(--glass-2);
+      padding-bottom: 0;
+      flex-shrink: 0;
+      scrollbar-width: none;
+    }
+
+    .artist-tabs::-webkit-scrollbar { display: none; }
+
+    .artist-tab {
+      flex-shrink: 0;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.55);
+      font-family: var(--font-headline);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      padding: 0 0 10px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .artist-tab.active {
+      color: var(--color-accent);
+    }
+
+    .artist-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: var(--color-accent);
+      border-radius: 2px 2px 0 0;
+    }
+
+    .artist-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--spacer-500) var(--spacer-300);
+      overflow-y: auto;
+      padding: var(--spacer-400) 0 var(--spacer-500);
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .artist-item {
+      border: none;
+      background: transparent;
+      color: var(--color-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 0;
+      font-family: var(--font-body);
+    }
+
+    .artist-avatar-wrap {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+
+    .artist-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      background: #2a2f30;
+    }
+
+    .artist-avatar.initials {
+      display: grid;
+      place-items: center;
+      font-family: var(--font-headline);
+      font-size: 22px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.92);
+      letter-spacing: 0.5px;
+    }
+
+    .artist-avatar.search {
+      display: grid;
+      place-items: center;
+      background: #2a2f30;
+      color: var(--color-primary);
+    }
+
+    .artist-item.selected .artist-avatar-wrap {
+      box-shadow: 0 0 0 3px var(--color-accent);
+    }
+
+    .artist-heart {
+      position: absolute;
+      inset: 0;
+      display: none;
+      place-items: center;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.28);
+      pointer-events: none;
+    }
+
+    .artist-heart svg {
+      width: 26px;
+      height: 26px;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+    }
+
+    .artist-item.selected .artist-heart { display: grid; }
+
+    .artist-name {
+      font-size: 12px;
+      line-height: 1.2;
+      text-align: center;
+      max-width: 96px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--spacer-400);
+    }
+
+    .skip-btn {
+      border: none;
+      background: transparent;
+      color: var(--color-primary);
+      font-family: var(--font-body);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 8px 4px;
+    }
+
+    .btn-next-compact {
+      min-width: 120px;
+      width: auto;
+      padding-left: 28px;
+      padding-right: 28px;
+    }
+
+    .btn-primary.is-muted:disabled {
+      background: #1a6e74;
+      color: rgba(255, 255, 255, 0.85);
+      opacity: 1;
+    }
+
+    .selected-stack {
+      display: flex;
+      align-items: center;
+      min-height: 36px;
+      flex: 1;
+    }
+
+    .selected-stack-inner {
+      display: flex;
+      align-items: center;
+    }
+
+    .stack-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--color-secondary);
+      margin-left: -8px;
+      background: #2a2f30;
+      display: block;
+    }
+
+    .stack-avatar:first-child { margin-left: 0; }
+
+    .stack-more {
+      margin-left: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .app.onboarding-flow .logo-image,
+    .app.onboarding-flow .app-bar-action.trailing {
+      visibility: hidden;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <div class="status-bar">
+      <div class="status-frame">
+        <div class="status-time">9:41</div>
+        <div class="dynamic-island-space" aria-hidden="true"></div>
+        <div class="status-levels" aria-label="Device status">
+          <img class="status-cellular" src="./assets/icons/status-cellular.png" alt="" />
+          <img class="status-wifi" src="./assets/icons/status-wifi.png" alt="" />
+          <img class="status-battery" src="./assets/icons/status-battery.png" alt="" />
+        </div>
+      </div>
+    </div>
+
+    <header class="top-bar">
+      <div class="app-bar-action leading">
+        <button class="icon-btn" id="backBtn" aria-label="Go back" hidden>
+          <img src="./assets/icons/icon-back.png" alt="" />
+        </button>
+      </div>
+      <div class="app-bar-center">
+        <img
+          class="logo-image"
+          src="./assets/logos/logo-horizontal-white.svg"
+          alt="Amazon Music"
+        />
+      </div>
+      <div class="app-bar-action trailing">
+        <button class="icon-btn" aria-label="Settings">
+          <img src="./assets/icons/icon-settings.png" alt="" />
+        </button>
+      </div>
+    </header>
+
+    <!-- Intro -->
+    <section class="screen active" id="screen-intro">
+      <div class="intro-content">
+        <h1 class="headline">Discover your Frequency</h1>
+        <p class="subhead">Five quick questions to tune into your listening archetype — the wavelength that defines how you move through music.</p>
+      </div>
+      <div class="footer">
+        <button class="btn-primary" id="startBtn">Start the quiz</button>
+      </div>
+    </section>
+
+    <!-- Quiz -->
+    <section class="screen" id="screen-quiz">
+      <div class="quiz-content">
+        <div class="progress" id="progress" aria-label="Quiz progress"></div>
+        <div>
+          <p class="question-meta" id="questionMeta">Question 1 of 5</p>
+          <h2 class="question-text" id="questionText"></h2>
+        </div>
+        <div class="dial-stage" id="answers">
+          <div class="dial-shell">
+            <div class="dial-labels">
+              <div class="dial-label left" id="dialLabelLeft"></div>
+              <div class="dial-label right" id="dialLabelRight"></div>
+            </div>
+            <div class="dial-notch left" id="dialNotchLeft" aria-hidden="true"></div>
+            <div class="dial-notch right" id="dialNotchRight" aria-hidden="true"></div>
+            <div class="vinyl" id="vinyl" role="slider" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0" tabindex="0" aria-label="Spin the vinyl to choose an answer">
+              <div class="vinyl-grip" aria-hidden="true">
+                <svg class="vinyl-grip-icon" viewBox="0 0 24 24" fill="none">
+                  <path d="M8 9V15M12 7V17M16 9V15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="vinyl-hub">Tune</div>
+            </div>
+          </div>
+          <p class="dial-hint" id="dialHint">Drag the handle to choose</p>
+        </div>
+      </div>
+      <div class="footer">
+        <button class="btn-primary" id="nextBtn" disabled>Continue</button>
+      </div>
+    </section>
+
+    <!-- Genres -->
+    <section class="screen" id="screen-genres">
+      <div class="onboarding-progress" aria-hidden="true">
+        <div class="onboarding-progress-fill" style="width: 72%"></div>
+      </div>
+      <div class="onboarding-content">
+        <h2 class="onboarding-title">Choose at least 3 genre</h2>
+        <p class="onboarding-sub">This helps us personalize your recommendations</p>
+        <div class="genre-pills" id="genrePills"></div>
+      </div>
+      <div class="footer">
+        <div class="footer-row">
+          <button class="skip-btn" id="skipGenresBtn" type="button">Skip</button>
+          <button class="btn-primary btn-next-compact is-muted" id="genresNextBtn" type="button" disabled>Next</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Artists -->
+    <section class="screen" id="screen-artists">
+      <div class="onboarding-progress" aria-hidden="true">
+        <div class="onboarding-progress-fill" style="width: 86%"></div>
+      </div>
+      <div class="onboarding-content">
+        <h2 class="onboarding-title">Choose at least 3 artists</h2>
+        <p class="onboarding-sub">To start personalizing your listening experience.</p>
+        <div class="artist-tabs" id="artistTabs" role="tablist"></div>
+        <div class="artist-grid" id="artistGrid"></div>
+      </div>
+      <div class="footer">
+        <div class="footer-row">
+          <div class="selected-stack" id="selectedStack" aria-live="polite"></div>
+          <button class="btn-primary btn-next-compact" id="artistsNextBtn" type="button" disabled>Next</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Result -->
+    <section class="screen" id="screen-result">
+      <div class="result-content">
+        <div class="result-badge">
+          <img id="resultImage" src="" alt="" />
+        </div>
+        <p class="result-label">Your Frequency is</p>
+        <h2 class="result-name" id="resultName"></h2>
+        <p class="result-tagline" id="resultTagline"></p>
+        <div class="result-tags" id="resultTags"></div>
+      </div>
+      <div class="footer">
+        <button class="btn-primary" id="listenBtn">Start listening</button>
+        <button class="btn-secondary" id="retakeBtn">Retake quiz</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const ARCHETYPES = {
+      dreamer: {
+        name: "The Dreamer",
+        tagline: "You disappear into music completely.",
+        tags: ["Soft", "Complex", "Mood-regulation"],
+        image: "assets/archetypes/dreamer.png"
+      },
+      philosopher: {
+        name: "The Philosopher",
+        tagline: "Music is how you think your deepest thoughts.",
+        tags: ["Soft", "Complex", "Self-awareness"],
+        image: "assets/archetypes/philosopher.png"
+      },
+      alchemist: {
+        name: "The Alchemist",
+        tagline: "Music transforms how you understand yourself.",
+        tags: ["Hard", "Complex", "Self-awareness"],
+        image: "assets/archetypes/alchemist.png"
+      },
+      curator: {
+        name: "The Curator",
+        tagline: "You engineer feeling with precision. Every track is a deliberate choice.",
+        tags: ["Hard", "Complex", "Mood-regulation"],
+        image: "assets/archetypes/curator.png"
+      },
+      maverick: {
+        name: "The Maverick",
+        tagline: "Music makes you feel things loudly, without apology.",
+        tags: ["Hard", "Simple", "Self-awareness"],
+        image: "assets/archetypes/maverick.png"
+      },
+      igniter: {
+        name: "The Igniter",
+        tagline: "Music lights you up. The body responds before the mind decides.",
+        tags: ["Hard", "Simple", "Mood-regulation"],
+        image: "assets/archetypes/igniter.png"
+      },
+      anchor: {
+        name: "The Anchor",
+        tagline: "Music makes your private space feel whole.",
+        tags: ["Soft", "Simple", "Mood-regulation"],
+        image: "assets/archetypes/anchor.png"
+      },
+      empath: {
+        name: "The Empath",
+        tagline: "You feel everything. Music is how you make sense of it.",
+        tags: ["Soft", "Simple", "Self-awareness"],
+        image: "assets/archetypes/empath.png"
+      }
+    };
+
+    const QUESTIONS = [
+      {
+        text: "It is late. You finally have a moment to yourself. You put on music. What are you reaching for?",
+        answers: [
+          { label: "Something soft and slow. Let me breathe.", trait: "soft" },
+          { label: "Something loud and heavy. Let me feel it.", trait: "hard" }
+        ]
+      },
+      {
+        text: "You are making dinner for someone you like. What is the soundtrack?",
+        answers: [
+          { label: "Something easy. I am singing along.", trait: "simple" },
+          { label: "Something interesting. No words. Just the mood.", trait: "complex" }
+        ]
+      },
+      {
+        text: "You just got the best news of your life. What does the music sound like?",
+        answers: [
+          { label: "Something that hits me in the chest. I need to sit with this.", trait: "self-awareness" },
+          { label: "Something with a beat. I need to move.", trait: "mood-regulation" }
+        ]
+      },
+      {
+        text: "Be honest. When you press play, what is really going on?",
+        answers: [
+          { label: "I am figuring something out. A feeling, usually.", trait: "self-awareness" },
+          { label: "I am changing how I feel. More energy, less noise.", trait: "mood-regulation" }
+        ]
+      },
+      {
+        text: "When a song really gets you, what happens?",
+        answers: [
+          { label: "I stop everything. Replay it. I need all of it.", trait: "complex" },
+          { label: "I keep moving. Everything just flows better.", trait: "simple" }
+        ]
+      }
+    ];
+
+    const ARCHETYPE_MAP = {
+      "soft-complex-mood-regulation": "dreamer",
+      "soft-complex-self-awareness": "philosopher",
+      "hard-complex-self-awareness": "alchemist",
+      "hard-complex-mood-regulation": "curator",
+      "hard-simple-self-awareness": "maverick",
+      "hard-simple-mood-regulation": "igniter",
+      "soft-simple-mood-regulation": "anchor",
+      "soft-simple-self-awareness": "empath"
+    };
+
+    const GENRES = [
+      "Acoustic", "Caribbean", "Classical", "Country", "Hip-Hop", "Indie",
+      "Dance & electronic", "Classic Rock", "LATIN", "Rock", "Jazz", "Pop",
+      "Folk & Americana", "K-Pop", "Christian & Gospel", "R & B",
+      "Indian Music", "Songline", "Urbano"
+    ];
+
+    const ARTIST_TABS = ["Popular", "Hip-Hop & Rap", "R&B", "Rock"];
+
+    const ARTISTS = {
+      Popular: [
+        { id: "search", name: "Search", search: true },
+        { id: "morgan-wallen", name: "Morgan Wallen", image: "assets/artists/morgan-wallen.jpg" },
+        { id: "luke-combs", name: "Luke Combs", image: "assets/artists/luke-combs.jpg" },
+        { id: "kane-brown", name: "Kane Brown", image: "assets/artists/kane-brown.jpg" },
+        { id: "taylor-swift", name: "Taylor Swift", image: "assets/artists/taylor-swift.jpg" },
+        { id: "rihanna", name: "Rihanna", image: "assets/artists/rihanna.jpg" },
+        { id: "the-weeknd", name: "The Weeknd", image: "assets/artists/the-weeknd.jpg" },
+        { id: "the-beatles", name: "The Beatles", image: "assets/artists/the-beatles.jpg" },
+        { id: "miley-cyrus", name: "Miley Cyrus", image: "assets/artists/miley-cyrus.jpg" }
+      ],
+      "Hip-Hop & Rap": [
+        { id: "search", name: "Search", search: true },
+        { id: "drake", name: "Drake", image: "assets/artists/drake.jpg" },
+        { id: "kendrick", name: "Kendrick Lamar", image: "assets/artists/kendrick.jpg" },
+        { id: "sza", name: "SZA", image: "assets/artists/sza.jpg" },
+        { id: "doja-cat", name: "Doja Cat", image: "assets/artists/doja-cat.jpg" },
+        { id: "travis-scott", name: "Travis Scott", image: "assets/artists/travis-scott.jpg" },
+        { id: "nicki", name: "Nicki Minaj", image: "assets/artists/nicki.jpg" },
+        { id: "future", name: "Future", image: "assets/artists/future.jpg" },
+        { id: "ice-spice", name: "Ice Spice", image: "assets/artists/ice-spice.jpg" }
+      ],
+      "R&B": [
+        { id: "search", name: "Search", search: true },
+        { id: "usher", name: "Usher", image: "assets/artists/usher.jpg" },
+        { id: "beyonce", name: "Beyoncé", image: "assets/artists/beyonce.jpg" },
+        { id: "bruno-mars", name: "Bruno Mars", image: "assets/artists/bruno-mars.jpg" },
+        { id: "summer-walker", name: "Summer Walker", image: "assets/artists/summer-walker.jpg" },
+        { id: "frank-ocean", name: "Frank Ocean", image: "assets/artists/frank-ocean.jpg" },
+        { id: "h-e-r", name: "H.E.R.", image: "assets/artists/h-e-r.jpg" },
+        { id: "giveon", name: "Giveon", image: "assets/artists/giveon.jpg" },
+        { id: "sade", name: "Sade", image: "assets/artists/sade.jpg" }
+      ],
+      Rock: [
+        { id: "search", name: "Search", search: true },
+        { id: "foo-fighters", name: "Foo Fighters", image: "assets/artists/foo-fighters.jpg" },
+        { id: "paramore", name: "Paramore", image: "assets/artists/paramore.jpg" },
+        { id: "arctic-monkeys", name: "Arctic Monkeys", image: "assets/artists/arctic-monkeys.jpg" },
+        { id: "queen", name: "Queen", image: "assets/artists/queen.jpg" },
+        { id: "fleetwood", name: "Fleetwood Mac", image: "assets/artists/fleetwood.jpg" },
+        { id: "radiohead", name: "Radiohead", image: "assets/artists/radiohead.jpg" },
+        { id: "nirvana", name: "Nirvana", image: "assets/artists/nirvana.jpg" },
+        { id: "the-killers", name: "The Killers", image: "assets/artists/the-killers.jpg" }
+      ]
+    };
+
+    let currentQuestion = 0;
+    let answerHistory = [];
+    let selectedTrait = null;
+    let selectedGenres = new Set();
+    let selectedArtists = new Map();
+    let activeArtistTab = "Popular";
+
+    const appEl = document.getElementById("app");
+    const screens = {
+      intro: document.getElementById("screen-intro"),
+      quiz: document.getElementById("screen-quiz"),
+      genres: document.getElementById("screen-genres"),
+      artists: document.getElementById("screen-artists"),
+      result: document.getElementById("screen-result")
+    };
+
+    const progressEl = document.getElementById("progress");
+    const questionMeta = document.getElementById("questionMeta");
+    const questionText = document.getElementById("questionText");
+    const nextBtn = document.getElementById("nextBtn");
+    const backBtn = document.getElementById("backBtn");
+    const genrePills = document.getElementById("genrePills");
+    const genresNextBtn = document.getElementById("genresNextBtn");
+    const artistTabs = document.getElementById("artistTabs");
+    const artistGrid = document.getElementById("artistGrid");
+    const artistsNextBtn = document.getElementById("artistsNextBtn");
+    const selectedStack = document.getElementById("selectedStack");
+    const vinyl = document.getElementById("vinyl");
+    const vinylGrip = vinyl.querySelector(".vinyl-grip");
+    const dialShell = document.querySelector("#answers .dial-shell");
+    const dialHint = document.getElementById("dialHint");
+    const dialLabelLeft = document.getElementById("dialLabelLeft");
+    const dialLabelRight = document.getElementById("dialLabelRight");
+    const dialNotchLeft = document.getElementById("dialNotchLeft");
+    const dialNotchRight = document.getElementById("dialNotchRight");
+
+    const DIAL_MAX = 48;
+    const DIAL_SNAP = 28;
+    const DIAL_DRAG = 0.32;
+    let dialAngle = 0;
+    let dialDragging = false;
+    let dialStartX = 0;
+    let dialStartAngle = 0;
+    let dialVelocity = 0;
+    let lastPointerX = 0;
+    let lastPointerT = 0;
+    let physicsRaf = 0;
+    let currentAnswers = [];
+
+    function stopDialPhysics() {
+      if (physicsRaf) cancelAnimationFrame(physicsRaf);
+      physicsRaf = 0;
+    }
+
+    function applyDialVisual(angle) {
+      dialAngle = Math.max(-DIAL_MAX - 10, Math.min(DIAL_MAX + 10, angle));
+      vinyl.style.transition = "none";
+      vinylGrip.style.transition = "none";
+      vinyl.style.transform = `rotate(${dialAngle}deg)`;
+      vinylGrip.style.transform = `rotate(${-dialAngle}deg)`;
+      updateDialSelection();
+    }
+
+    function setDialAngle(angle) {
+      stopDialPhysics();
+      dialVelocity = 0;
+      applyDialVisual(Math.max(-DIAL_MAX, Math.min(DIAL_MAX, angle)));
+    }
+
+    function nearestSnap(angle, velocity = 0) {
+      const projected = angle + velocity * 90;
+      if (projected <= -DIAL_SNAP / 2) return -DIAL_MAX;
+      if (projected >= DIAL_SNAP / 2) return DIAL_MAX;
+      // If already clearly past threshold without much velocity, keep that side
+      if (angle <= -DIAL_SNAP / 2) return -DIAL_MAX;
+      if (angle >= DIAL_SNAP / 2) return DIAL_MAX;
+      return 0;
+    }
+
+    function springTo(target) {
+      stopDialPhysics();
+      const stiffness = 0.18;
+      const damping = 0.78;
+      let v = dialVelocity * 12; // carry a little fling into the settle
+
+      function frame() {
+        const force = (target - dialAngle) * stiffness;
+        v = (v + force) * damping;
+        applyDialVisual(dialAngle + v);
+
+        if (Math.abs(target - dialAngle) < 0.2 && Math.abs(v) < 0.12) {
+          applyDialVisual(target);
+          dialVelocity = 0;
+          physicsRaf = 0;
+          return;
+        }
+        physicsRaf = requestAnimationFrame(frame);
+      }
+
+      physicsRaf = requestAnimationFrame(frame);
+    }
+
+    function flingThenSnap() {
+      stopDialPhysics();
+      let v = dialVelocity * 16; // deg per frame-ish
+
+      if (Math.abs(v) < 0.35) {
+        springTo(nearestSnap(dialAngle, dialVelocity));
+        return;
+      }
+
+      function coast() {
+        v *= 0.935;
+        let next = dialAngle + v;
+
+        // Soft edge bounce
+        if (next < -DIAL_MAX) {
+          next = -DIAL_MAX - (next + DIAL_MAX) * 0.25;
+          v *= -0.45;
+        } else if (next > DIAL_MAX) {
+          next = DIAL_MAX - (next - DIAL_MAX) * 0.25;
+          v *= -0.45;
+        }
+
+        applyDialVisual(next);
+
+        if (Math.abs(v) < 0.4) {
+          dialVelocity = v / 16;
+          springTo(nearestSnap(dialAngle, dialVelocity));
+          return;
+        }
+        physicsRaf = requestAnimationFrame(coast);
+      }
+
+      physicsRaf = requestAnimationFrame(coast);
+    }
+
+    function updateDialSelection() {
+      const left = currentAnswers[0];
+      const right = currentAnswers[1];
+      const lockedLeft = dialAngle <= -DIAL_SNAP;
+      const lockedRight = dialAngle >= DIAL_SNAP;
+      const hasSelection = lockedLeft || lockedRight;
+
+      vinyl.classList.toggle("is-locked-left", lockedLeft);
+      vinyl.classList.toggle("is-locked-right", lockedRight);
+      dialShell.classList.toggle("has-selection", hasSelection);
+      dialLabelLeft.classList.toggle("active", lockedLeft);
+      dialLabelRight.classList.toggle("active", lockedRight);
+      dialNotchLeft.classList.toggle("active", lockedLeft);
+      dialNotchRight.classList.toggle("active", lockedRight);
+
+      if (lockedLeft && left) {
+        selectedTrait = left.trait;
+        dialHint.textContent = "Selected · Continue when ready";
+        vinyl.setAttribute("aria-valuenow", "-1");
+        nextBtn.disabled = false;
+      } else if (lockedRight && right) {
+        selectedTrait = right.trait;
+        dialHint.textContent = "Selected · Continue when ready";
+        vinyl.setAttribute("aria-valuenow", "1");
+        nextBtn.disabled = false;
+      } else {
+        selectedTrait = null;
+        dialHint.textContent = "Drag the handle to choose";
+        vinyl.setAttribute("aria-valuenow", "0");
+        nextBtn.disabled = true;
+      }
+    }
+
+    function onDialPointerDown(event) {
+      stopDialPhysics();
+      dialDragging = true;
+      dialStartX = event.clientX;
+      dialStartAngle = dialAngle;
+      lastPointerX = event.clientX;
+      lastPointerT = performance.now();
+      dialVelocity = 0;
+      vinyl.classList.add("is-dragging");
+      vinyl.setPointerCapture?.(event.pointerId);
+    }
+
+    function onDialPointerMove(event) {
+      if (!dialDragging) return;
+      const now = performance.now();
+      const dt = Math.max(8, now - lastPointerT);
+      const dx = event.clientX - lastPointerX;
+      const instant = (dx * DIAL_DRAG) / dt;
+      dialVelocity = dialVelocity * 0.55 + instant * 0.45;
+      lastPointerX = event.clientX;
+      lastPointerT = now;
+
+      const dragDelta = (event.clientX - dialStartX) * DIAL_DRAG;
+      applyDialVisual(dialStartAngle + dragDelta);
+    }
+
+    function onDialPointerUp(event) {
+      if (!dialDragging) return;
+      dialDragging = false;
+      vinyl.classList.remove("is-dragging");
+      try { vinyl.releasePointerCapture?.(event.pointerId); } catch (_) {}
+      flingThenSnap();
+    }
+
+    vinyl.addEventListener("pointerdown", onDialPointerDown);
+    vinyl.addEventListener("pointermove", onDialPointerMove);
+    vinyl.addEventListener("pointerup", onDialPointerUp);
+    vinyl.addEventListener("pointercancel", onDialPointerUp);
+
+    vinyl.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        dialVelocity = 0;
+        springTo(-DIAL_MAX);
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        dialVelocity = 0;
+        springTo(DIAL_MAX);
+      }
+    });
+
+    function artistInitials(name) {
+      return name
+        .split(" ")
+        .map(part => part[0])
+        .join("")
+        .slice(0, 2)
+        .toUpperCase();
+    }
+
+    function artistAvatarMarkup(artist, className = "artist-avatar") {
+      if (artist.image) {
+        return `<img class="${className}" src="${artist.image}" alt="" loading="lazy" />`;
+      }
+      return `<div class="${className} initials" aria-hidden="true">${artistInitials(artist.name)}</div>`;
+    }
+
+    function showScreen(name) {
+      Object.values(screens).forEach(s => s.classList.remove("active"));
+      screens[name].classList.add("active");
+      backBtn.hidden = name === "intro";
+      appEl.classList.toggle("onboarding-flow", name === "genres" || name === "artists");
+    }
+
+    function buildProgress() {
+      progressEl.innerHTML = QUESTIONS.map((_, i) => {
+        let cls = "progress-dot";
+        if (i < currentQuestion) cls += " done";
+        if (i === currentQuestion) cls += " current";
+        return `<div class="${cls}"></div>`;
+      }).join("");
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[currentQuestion];
+      const previousAnswer = answerHistory[currentQuestion];
+      currentAnswers = q.answers;
+
+      buildProgress();
+      questionMeta.textContent = `Question ${currentQuestion + 1} of ${QUESTIONS.length}`;
+      questionText.textContent = q.text;
+      dialLabelLeft.textContent = q.answers[0].label;
+      dialLabelRight.textContent = q.answers[1].label;
+
+      if (previousAnswer === q.answers[0].trait) {
+        setDialAngle(-DIAL_MAX);
+      } else if (previousAnswer === q.answers[1].trait) {
+        setDialAngle(DIAL_MAX);
+      } else {
+        setDialAngle(0);
+      }
+    }
+
+    function updateGenresNext() {
+      const ready = selectedGenres.size >= 3;
+      genresNextBtn.disabled = !ready;
+      genresNextBtn.classList.toggle("is-muted", !ready);
+    }
+
+    function renderGenres() {
+      genrePills.innerHTML = GENRES.map(genre => `
+        <button type="button" class="genre-pill${selectedGenres.has(genre) ? " selected" : ""}" data-genre="${genre}">
+          ${genre}
+        </button>
+      `).join("");
+
+      genrePills.querySelectorAll(".genre-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const genre = btn.dataset.genre;
+          if (selectedGenres.has(genre)) selectedGenres.delete(genre);
+          else selectedGenres.add(genre);
+          btn.classList.toggle("selected");
+          updateGenresNext();
+        });
+      });
+
+      updateGenresNext();
+    }
+
+    function updateArtistsNext() {
+      artistsNextBtn.disabled = selectedArtists.size < 3;
+    }
+
+    function renderSelectedStack() {
+      const selected = Array.from(selectedArtists.values());
+      if (!selected.length) {
+        selectedStack.innerHTML = "";
+        return;
+      }
+
+      const visible = selected.slice(0, 3);
+      const overflow = selected.length - visible.length;
+      selectedStack.innerHTML = `
+        <div class="selected-stack-inner">
+          ${visible.map(artist => artistAvatarMarkup(artist, "stack-avatar")).join("")}
+          ${overflow > 0 ? `<span class="stack-more">+${overflow}</span>` : ""}
+        </div>
+      `;
+    }
+
+    function renderArtistTabs() {
+      artistTabs.innerHTML = ARTIST_TABS.map(tab => `
+        <button type="button" class="artist-tab${tab === activeArtistTab ? " active" : ""}" data-tab="${tab}" role="tab" aria-selected="${tab === activeArtistTab}">
+          ${tab}
+        </button>
+      `).join("");
+
+      artistTabs.querySelectorAll(".artist-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeArtistTab = btn.dataset.tab;
+          renderArtistTabs();
+          renderArtistGrid();
+        });
+      });
+    }
+
+    function renderArtistGrid() {
+      const list = ARTISTS[activeArtistTab] || [];
+      artistGrid.innerHTML = list.map(artist => {
+        if (artist.search) {
+          return `
+            <button type="button" class="artist-item" data-search="true" aria-label="Search artists">
+              <div class="artist-avatar-wrap">
+                <div class="artist-avatar search" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                    <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2"/>
+                    <path d="M16 16L20.5 20.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+              </div>
+              <span class="artist-name">Search</span>
+            </button>
+          `;
+        }
+
+        const selected = selectedArtists.has(artist.id);
+        return `
+          <button type="button" class="artist-item${selected ? " selected" : ""}" data-id="${artist.id}">
+            <div class="artist-avatar-wrap">
+              ${artistAvatarMarkup(artist)}
+              <div class="artist-heart" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="#25d1da" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+              </div>
+            </div>
+            <span class="artist-name">${artist.name}</span>
+          </button>
+        `;
+      }).join("");
+
+      artistGrid.querySelectorAll(".artist-item").forEach(btn => {
+        if (btn.dataset.search) {
+          btn.addEventListener("click", () => {
+            alert("Search would open here in the full Amazon Music experience.");
+          });
+          return;
+        }
+
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.id;
+          const artist = list.find(item => item.id === id);
+          if (!artist) return;
+          if (selectedArtists.has(id)) selectedArtists.delete(id);
+          else selectedArtists.set(id, artist);
+          renderArtistGrid();
+          renderSelectedStack();
+          updateArtistsNext();
+        });
+      });
+    }
+
+    function showGenres() {
+      renderGenres();
+      showScreen("genres");
+    }
+
+    function showArtists() {
+      renderArtistTabs();
+      renderArtistGrid();
+      renderSelectedStack();
+      updateArtistsNext();
+      showScreen("artists");
+    }
+
+    function tallyTraits(answers) {
+      const scores = {
+        soft: 0, hard: 0,
+        simple: 0, complex: 0,
+        "self-awareness": 0, "mood-regulation": 0
+      };
+      answers.forEach(trait => { scores[trait] += 1; });
+      return scores;
+    }
+
+    function pickAxis(scores, a, b) {
+      if (scores[a] === scores[b]) return a;
+      return scores[a] > scores[b] ? a : b;
+    }
+
+    function getResult() {
+      const scores = tallyTraits(answerHistory);
+      const softHard = pickAxis(scores, "soft", "hard");
+      const simpleComplex = pickAxis(scores, "simple", "complex");
+      const purpose = pickAxis(scores, "self-awareness", "mood-regulation");
+      const key = `${softHard}-${simpleComplex}-${purpose}`;
+      const id = ARCHETYPE_MAP[key] || "empath";
+      return ARCHETYPES[id];
+    }
+
+    function showResult() {
+      const result = getResult();
+      const resultImage = document.getElementById("resultImage");
+      resultImage.src = result.image;
+      resultImage.alt = result.name;
+      document.getElementById("resultName").textContent = result.name;
+      document.getElementById("resultTagline").textContent = result.tagline;
+      document.getElementById("resultTags").innerHTML = result.tags
+        .map(tag => `<span class="tag">${tag}</span>`)
+        .join("");
+      showScreen("result");
+    }
+
+    function resetQuiz() {
+      currentQuestion = 0;
+      answerHistory = [];
+      selectedTrait = null;
+      selectedGenres = new Set();
+      selectedArtists = new Map();
+      activeArtistTab = "Popular";
+      showScreen("intro");
+    }
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+      showScreen("quiz");
+      renderQuestion();
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (!selectedTrait) return;
+      answerHistory[currentQuestion] = selectedTrait;
+
+      if (currentQuestion < QUESTIONS.length - 1) {
+        currentQuestion++;
+        renderQuestion();
+      } else {
+        showGenres();
+      }
+    });
+
+    document.getElementById("skipGenresBtn").addEventListener("click", showArtists);
+    genresNextBtn.addEventListener("click", () => {
+      if (selectedGenres.size < 3) return;
+      showArtists();
+    });
+    artistsNextBtn.addEventListener("click", () => {
+      if (selectedArtists.size < 3) return;
+      showResult();
+    });
+
+    backBtn.addEventListener("click", () => {
+      if (screens.artists.classList.contains("active")) {
+        showGenres();
+      } else if (screens.genres.classList.contains("active")) {
+        showScreen("quiz");
+        currentQuestion = QUESTIONS.length - 1;
+        renderQuestion();
+      } else if (screens.quiz.classList.contains("active") && currentQuestion > 0) {
+        currentQuestion--;
+        renderQuestion();
+      } else if (screens.quiz.classList.contains("active")) {
+        resetQuiz();
+      } else if (screens.result.classList.contains("active")) {
+        showArtists();
+      }
+    });
+
+    document.getElementById("retakeBtn").addEventListener("click", resetQuiz);
+    document.getElementById("listenBtn").addEventListener("click", () => {
+      alert("In the full experience, this would open your personalized Frequency playlist on Amazon Music.");
+    });
+  </script>
+</body>
+</html>
