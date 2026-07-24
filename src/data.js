@@ -92,7 +92,7 @@ export const QUESTIONS = [
   {
     text: "When a song really gets you, what happens?",
     answers: [
-      { label: "I stop everything. Replay it. All in.", trait: "complex" },
+      { label: "I stop everything.\nReplay it. All in.", trait: "complex" },
       { label: "I keep moving. Everything flows better.", trait: "simple" }
     ]
   }

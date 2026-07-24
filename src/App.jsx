@@ -1,9 +1,40 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { QUESTIONS, getArchetypeFromAnswers } from "./data";
-import { dur, ease, fadeUp, screenEnter } from "./motion";
+import { dur, ease, screenEnter } from "./motion";
 import VinylDial from "./components/VinylDial.jsx";
 import ResultReveal from "./components/ResultReveal.jsx";
+
+const PHONE_W = 393;
+const PHONE_H = 852;
+
+/** Scale the fixed phone canvas to fit any viewport/iframe without changing ratio. */
+function useFitPhoneScale() {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+
+    function fit() {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const scale = Math.min(vw / PHONE_W, vh / PHONE_H);
+      node.style.transform = `scale(${scale})`;
+    }
+
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(document.documentElement);
+    window.addEventListener("resize", fit);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", fit);
+    };
+  }, []);
+
+  return ref;
+}
 
 function StatusBar() {
   return (
@@ -73,10 +104,10 @@ function PrimaryButton({ children, disabled, onClick, className = "" }) {
 export default function App() {
   const reduce = useReducedMotion();
   const [screen, setScreen] = useState(() => {
-    if (typeof window === "undefined") return "intro";
+    if (typeof window === "undefined") return "quiz";
     return new URLSearchParams(window.location.search).get("screen") === "result"
       ? "result"
-      : "intro";
+      : "quiz";
   });
   const [questionIndex, setQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState(() => {
@@ -94,15 +125,8 @@ export default function App() {
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.01 } }
     : screenEnter;
 
-  function startQuiz() {
-    setQuestionIndex(0);
-    setAnswers([]);
-    setDialSide(null);
-    setScreen("quiz");
-  }
-
   function resetAll() {
-    setScreen("intro");
+    setScreen("quiz");
     setQuestionIndex(0);
     setAnswers([]);
     setDialSide(null);
@@ -145,60 +169,18 @@ export default function App() {
         prev === q.answers[0].trait ? "left" :
         prev === q.answers[1].trait ? "right" : null
       );
-    } else if (screen === "quiz") {
-      resetAll();
     }
   }
 
+  const showBack = screen === "result" || (screen === "quiz" && questionIndex > 0);
+  const appRef = useFitPhoneScale();
+
   return (
-    <div className="app">
+    <div className="app" ref={appRef}>
       <StatusBar />
-      <TopBar showBack={screen !== "intro"} onBack={goBack} />
+      <TopBar showBack={showBack} onBack={goBack} />
 
       <AnimatePresence mode="wait">
-        {screen === "intro" && (
-          <motion.section
-            key="intro"
-            className="screen active"
-            initial={enter.initial}
-            animate={enter.animate}
-            exit={enter.exit}
-            transition={enter.transition}
-          >
-            <motion.div
-              className="intro-content"
-              initial="initial"
-              animate="animate"
-              variants={{
-                animate: { transition: { staggerChildren: reduce ? 0 : 0.09, delayChildren: reduce ? 0 : 0.06 } }
-              }}
-            >
-              <motion.h1
-                className="headline"
-                variants={fadeUp}
-                transition={{ duration: dur.slow, ease: ease.out }}
-              >
-                Discover your Frequency
-              </motion.h1>
-              <motion.p
-                className="subhead"
-                variants={fadeUp}
-                transition={{ duration: dur.standard, ease: ease.out }}
-              >
-                Five questions to tune into your listening archetype — the wavelength that defines how you move through music.
-              </motion.p>
-            </motion.div>
-            <motion.div
-              className="footer"
-              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 14 }}
-              animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
-              transition={{ delay: reduce ? 0 : 0.28, duration: dur.standard, ease: ease.out }}
-            >
-              <PrimaryButton onClick={startQuiz}>Start the quiz</PrimaryButton>
-            </motion.div>
-          </motion.section>
-        )}
-
         {screen === "quiz" && (
           <motion.section
             key="quiz"
@@ -245,11 +227,7 @@ export default function App() {
               />
             </div>
 
-            <motion.div
-              className="footer"
-              initial={false}
-              animate={{ opacity: 1 }}
-            >
+            <motion.div className="footer" initial={false} animate={{ opacity: 1 }}>
               <PrimaryButton disabled={!dialSide} onClick={continueQuiz}>
                 {questionIndex === QUESTIONS.length - 1 ? "See your Frequency" : "Continue"}
               </PrimaryButton>
