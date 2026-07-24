@@ -56,12 +56,12 @@ float bloomAt(float ang, float r, vec3 peak, float n, float t, float phase) {
   if (str < 0.01) return 0.0;
 
   // Soft angular sway — bloom gently drifts toward the name
-  float sway = sin(t * 0.55 + phase) * 0.06 * str;
+  float sway = sin(t * 0.55 + phase) * 0.1 * str;
   float gate = exp(-pow(angDist(ang, peak.x + sway) / mix(0.95, 0.52, str), 1.55));
 
-  // Slow radial breathe — mist expands / contracts
-  float pulse = 0.42 + sin(t * 0.7 + phase * 0.5) * 0.03;
-  float width = 0.28 + str * 0.18 + sin(t * 0.45 + phase) * 0.025;
+  // Slow radial breathe — mist expands / contracts (clear inhale/exhale)
+  float pulse = 0.42 + sin(t * 0.75 + phase * 0.5) * 0.09;
+  float width = 0.28 + str * 0.18 + sin(t * 0.5 + phase) * 0.07;
 
   float fromHub = smoothstep(0.16, 0.38, r);
   float outerFade = smoothstep(1.02, 0.56, r);
@@ -86,25 +86,25 @@ void main() {
   float n = fbm(polar + vec2(t * 0.045, t * 0.032));
   float n2 = fbm(polar * 1.45 + ring * 0.35 - vec2(t * 0.038, t * 0.02));
 
-  // Layered soft breathe — calm, not flashy
+  // Layered breathe — clear inhale / exhale on brightness + reach
   float breathe =
-    0.9 +
-    sin(t * 0.65) * 0.06 +
-    sin(t * 0.32 + 1.2) * 0.04;
+    0.82 +
+    sin(t * 0.7) * 0.2 +
+    sin(t * 0.35 + 1.2) * 0.1;
   breathe = mix(0.88, breathe, u_settle);
 
   float i0 = bloomAt(ang, r, u_peak0, n, t, 0.0);
   float i1 = bloomAt(ang, r, u_peak1, n2, t, 2.1) * 0.9;
   float i2 = bloomAt(ang, r, u_peak2, n, t, 4.0) * 0.9;
   float intensity = (i0 + i1 + i2) * breathe;
-  intensity = clamp(intensity, 0.0, 0.84);
+  intensity = clamp(intensity, 0.0, 0.95);
 
-  // Soft top sheen — slowly drifts
+  // Soft top sheen — breathes with the bloom
   float sheenAng = angDist(ang, -0.35 + sin(t * 0.25) * 0.08);
   float sheen = exp(-pow(sheenAng / 0.55, 2.0))
     * smoothstep(0.7, 0.86, r)
     * smoothstep(1.0, 0.9, r)
-    * (0.14 + sin(t * 0.5) * 0.04);
+    * (0.12 + sin(t * 0.7) * 0.1);
 
   // Tone range — slowly shifts within cyan family
   vec3 deep = vec3(0.05, 0.55, 0.62);
