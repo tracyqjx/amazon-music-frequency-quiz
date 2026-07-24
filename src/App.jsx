@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { QUESTIONS, getArchetypeFromAnswers } from "./data";
+import { QUESTIONS, getArchetypeFromAnswers, ARCHETYPE_SEED_ANSWERS } from "./data";
 import { dur, ease, screenEnter } from "./motion";
 import VinylDial from "./components/VinylDial.jsx";
 import ResultReveal from "./components/ResultReveal.jsx";
@@ -8,19 +8,65 @@ import ResultReveal from "./components/ResultReveal.jsx";
 const PHONE_W = 393;
 const PHONE_H = 852;
 
-/** Scale the fixed phone canvas to fit any viewport/iframe without changing ratio. */
+function readPreviewParams() {
+  if (typeof window === "undefined") {
+    return { screen: "quiz", questionIndex: 0, answers: [], dialSide: null, capture: false };
+  }
+  const params = new URLSearchParams(window.location.search);
+  const screenParam = params.get("screen");
+  const archetype = params.get("archetype");
+  const q = Number.parseInt(params.get("q") || "0", 10);
+  const side = params.get("side");
+  const capture = params.get("capture") === "1";
+
+  if (screenParam === "result" || archetype) {
+    const seeds =
+      (archetype && ARCHETYPE_SEED_ANSWERS[archetype]) ||
+      ARCHETYPE_SEED_ANSWERS.igniter;
+    return {
+      screen: "result",
+      questionIndex: QUESTIONS.length - 1,
+      answers: seeds,
+      dialSide: null,
+      capture
+    };
+  }
+
+  const questionIndex = Number.isFinite(q)
+    ? Math.min(QUESTIONS.length - 1, Math.max(0, q))
+    : 0;
+  const dialSide = side === "left" || side === "right" ? side : null;
+
+  return {
+    screen: "quiz",
+    questionIndex,
+    answers: [],
+    dialSide,
+    capture
+  };
+}
+
+/**
+ * Scale the fixed phone canvas to fit any viewport/iframe.
+ * Outer stage shrinks to the scaled size (so iframes don't clip);
+ * inner .app keeps the 393×852 design and is scaled visually.
+ */
 function useFitPhoneScale() {
-  const ref = useRef(null);
+  const stageRef = useRef(null);
+  const appRef = useRef(null);
 
   useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
+    const stage = stageRef.current;
+    const app = appRef.current;
+    if (!stage || !app) return;
 
     function fit() {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const scale = Math.min(vw / PHONE_W, vh / PHONE_H);
-      node.style.transform = `scale(${scale})`;
+      stage.style.width = `${PHONE_W * scale}px`;
+      stage.style.height = `${PHONE_H * scale}px`;
+      app.style.transform = `scale(${scale})`;
     }
 
     fit();
@@ -33,7 +79,7 @@ function useFitPhoneScale() {
     };
   }, []);
 
-  return ref;
+  return { stageRef, appRef };
 }
 
 function StatusBar() {
@@ -102,21 +148,12 @@ function PrimaryButton({ children, disabled, onClick, className = "" }) {
 }
 
 export default function App() {
-  const reduce = useReducedMotion();
-  const [screen, setScreen] = useState(() => {
-    if (typeof window === "undefined") return "quiz";
-    return new URLSearchParams(window.location.search).get("screen") === "result"
-      ? "result"
-      : "quiz";
-  });
-  const [questionIndex, setQuestionIndex] = useState(0);
-  const [answers, setAnswers] = useState(() => {
-    if (typeof window === "undefined") return [];
-    return new URLSearchParams(window.location.search).get("screen") === "result"
-      ? ["hard", "simple", "mood-regulation", "soft", "simple"]
-      : [];
-  });
-  const [dialSide, setDialSide] = useState(null);
+  const preview = useMemo(() => readPreviewParams(), []);
+  const reduce = useReducedMotion() || preview.capture;
+  const [screen, setScreen] = useState(preview.screen);
+  const [questionIndex, setQuestionIndex] = useState(preview.questionIndex);
+  const [answers, setAnswers] = useState(preview.answers);
+  const [dialSide, setDialSide] = useState(preview.dialSide);
 
   const question = QUESTIONS[questionIndex];
   const result = useMemo(() => getArchetypeFromAnswers(answers), [answers]);
@@ -173,9 +210,10 @@ export default function App() {
   }
 
   const showBack = screen === "result" || (screen === "quiz" && questionIndex > 0);
-  const appRef = useFitPhoneScale();
+  const { stageRef, appRef } = useFitPhoneScale();
 
   return (
+    <div className="app-stage" ref={stageRef}>
     <div className="app" ref={appRef}>
       <StatusBar />
       <TopBar showBack={showBack} onBack={goBack} />
@@ -239,11 +277,13 @@ export default function App() {
           <ResultReveal
             key="result"
             result={result}
+            capture={preview.capture}
             onListen={() => window.alert("In the full experience, this would open your personalized Frequency playlist on Amazon Music.")}
             onRetake={resetAll}
           />
         )}
       </AnimatePresence>
+    </div>
     </div>
   );
 }

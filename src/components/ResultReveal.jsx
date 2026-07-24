@@ -11,9 +11,11 @@ function FrequencyOrbit({ result, reduce }) {
 
   const primary = leans[0];
   const [displayPeaks, setDisplayPeaks] = useState(
-    leans.map((l, i) => ({ ...l, intensity: i === 0 ? 0.15 : 0 }))
+    reduce
+      ? leans
+      : leans.map((l, i) => ({ ...l, intensity: i === 0 ? 0.15 : 0 }))
   );
-  const [settled, setSettled] = useState(false);
+  const [settled, setSettled] = useState(Boolean(reduce));
 
   const size = 340;
   const vinyl = 320;
@@ -21,9 +23,14 @@ function FrequencyOrbit({ result, reduce }) {
   const labelR = 118;
 
   useEffect(() => {
+    if (reduce) {
+      setDisplayPeaks(leans);
+      setSettled(true);
+      return;
+    }
     setSettled(false);
     const start = performance.now();
-    const durMs = reduce ? 200 : 1400;
+    const durMs = 1400;
     let raf = 0;
 
     function tick(now) {
@@ -122,8 +129,8 @@ function FrequencyOrbit({ result, reduce }) {
   );
 }
 
-const ResultReveal = forwardRef(function ResultReveal({ result, onListen, onRetake }, ref) {
-  const reduce = useReducedMotion();
+const ResultReveal = forwardRef(function ResultReveal({ result, onListen, onRetake, capture = false }, ref) {
+  const reduce = useReducedMotion() || capture;
   const [shareState, setShareState] = useState("idle");
 
   async function handleShare() {

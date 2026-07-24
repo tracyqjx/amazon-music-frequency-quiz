@@ -83,10 +83,17 @@
       background: #000;
     }
 
+    /* Outer box = scaled size (what the iframe actually reserves) */
+    .app-stage {
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      line-height: 0;
+    }
+
     /*
       Fixed-ratio phone canvas.
-      Always 393×852 design space, uniformly scaled to fit the viewport/iframe.
-      Framer can stretch the embed — the UI never changes aspect ratio.
+      Always 393×852 design space, scaled from top-left into .app-stage.
     */
     .app {
       width: calc(var(--phone-w) * 1px);
@@ -95,12 +102,14 @@
       min-height: 0;
       margin: 0;
       background: linear-gradient(180deg, var(--color-secondary) 0%, var(--color-base) 100%);
-      position: relative;
+      position: absolute;
+      left: 0;
+      top: 0;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
-      transform-origin: center center;
+      transform-origin: 0 0;
       will-change: transform;
     }
     /* Status bar */
@@ -320,7 +329,7 @@
       letter-spacing: 0.2px;
       text-transform: uppercase;
       color: var(--text-muted);
-      margin-bottom: var(--spacer-200);
+      margin-bottom: var(--spacer-400);
     }
 
     .question-text {
@@ -370,7 +379,7 @@
     .dial-label {
       width: calc(50% - 24px);
       font-family: var(--font-body);
-      font-size: 13px;
+      font-size: 14.2px;
       font-weight: 400;
       letter-spacing: -0.1px;
       color: rgba(255, 255, 255, 0.72);
@@ -476,12 +485,13 @@
       z-index: 3;
       display: grid;
       place-items: center;
-      background: #0c0e0f;
-      border: 2px solid var(--color-accent);
+      background: transparent;
+      border: 2px solid #ffffff;
       /* no backdrop-filter — it smeared the bars into a blob */
       box-shadow:
-        0 0 0 3px rgba(37, 209, 218, 0.16),
-        0 4px 12px rgba(0, 0, 0, 0.5);
+        0 0 0 3px rgba(255, 255, 255, 0.18),
+        0 4px 12px rgba(0, 0, 0, 0.5),
+        0 0 14px rgba(255, 255, 255, 0.35);
       pointer-events: none;
       animation: gripPulse 1.8s ease-in-out infinite;
     }
@@ -492,15 +502,15 @@
     .vinyl-grip.is-active {
       animation: none;
       box-shadow:
-        0 0 0 3px rgba(37, 209, 218, 0.22),
+        0 0 0 3px rgba(255, 255, 255, 0.22),
         0 4px 12px rgba(0, 0, 0, 0.5),
-        0 0 14px rgba(37, 209, 218, 0.3);
+        0 0 18px rgba(255, 255, 255, 0.45);
     }
 
     .vinyl-grip-icon {
-      width: 13px;
-      height: 13px;
-      color: var(--color-accent);
+      width: 15px;
+      height: 15px;
+      color: #ffffff;
       display: block;
       overflow: visible;
     }
@@ -514,14 +524,15 @@
     @keyframes gripPulse {
       0%, 100% {
         box-shadow:
-          0 0 0 3px rgba(37, 209, 218, 0.16),
-          0 4px 12px rgba(0, 0, 0, 0.5);
+          0 0 0 3px rgba(255, 255, 255, 0.16),
+          0 4px 12px rgba(0, 0, 0, 0.5),
+          0 0 10px rgba(255, 255, 255, 0.28);
       }
       50% {
         box-shadow:
-          0 0 0 5px rgba(37, 209, 218, 0.22),
+          0 0 0 5px rgba(255, 255, 255, 0.22),
           0 4px 12px rgba(0, 0, 0, 0.5),
-          0 0 12px rgba(37, 209, 218, 0.28);
+          0 0 16px rgba(255, 255, 255, 0.4);
       }
     }
 
@@ -530,7 +541,8 @@
       letter-spacing: 0.8px;
       text-transform: uppercase;
       color: rgba(255, 255, 255, 0.4);
-      margin-top: 2px;
+      margin-top: 14px;
+      padding-top: 4px;
     }
 
     /* Result reveal — circular flow intensity */

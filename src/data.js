@@ -9,6 +9,18 @@ export const ARCHETYPE_ORDER = [
   "empath"
 ];
 
+/** Answer seeds that land each archetype as primary (for screenshots / preview). */
+export const ARCHETYPE_SEED_ANSWERS = {
+  dreamer: ["soft", "complex", "mood-regulation", "mood-regulation", "complex"],
+  philosopher: ["soft", "complex", "self-awareness", "self-awareness", "complex"],
+  alchemist: ["hard", "complex", "self-awareness", "self-awareness", "complex"],
+  curator: ["hard", "complex", "mood-regulation", "mood-regulation", "complex"],
+  maverick: ["hard", "simple", "self-awareness", "self-awareness", "simple"],
+  igniter: ["hard", "simple", "mood-regulation", "mood-regulation", "simple"],
+  anchor: ["soft", "simple", "mood-regulation", "mood-regulation", "simple"],
+  empath: ["soft", "simple", "self-awareness", "self-awareness", "simple"]
+};
+
 export const ARCHETYPES = {
   dreamer: {
     name: "The Dreamer",
