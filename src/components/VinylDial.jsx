@@ -208,7 +208,7 @@ export default function VinylDial({
               reduce
                 ? undefined
                 : {
-                    opacity: !selected ? 0.88 : selected === "left" ? 1 : 0.35,
+                    opacity: 1,
                     y: selected === "left" ? -2 : 0
                   }
             }
@@ -226,7 +226,7 @@ export default function VinylDial({
               reduce
                 ? undefined
                 : {
-                    opacity: !selected ? 0.88 : selected === "right" ? 1 : 0.35,
+                    opacity: 1,
                     y: selected === "right" ? -2 : 0
                   }
             }
@@ -314,7 +314,7 @@ export default function VinylDial({
           exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
           transition={{ duration: dur.micro, ease: ease.out }}
         >
-          {selected ? "Selected · Continue when ready" : "Drag the handle or tap an answer"}
+          {selected ? "Continue when ready" : "Drag the handle or tap an answer"}
         </motion.p>
       </AnimatePresence>
     </motion.div>

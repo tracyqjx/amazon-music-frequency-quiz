@@ -329,6 +329,7 @@
       letter-spacing: 0.2px;
       text-transform: uppercase;
       color: var(--text-muted);
+      margin-top: var(--spacer-400);
       margin-bottom: var(--spacer-400);
     }
 
@@ -365,14 +366,15 @@
 
     .dial-labels {
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
+      /* inset so the soft answer glow isn’t clipped into a hard edge */
+      top: 8px;
+      left: 8px;
+      right: 8px;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 48px;
-      padding: 0 2px;
+      padding: 0;
       z-index: 3;
       pointer-events: none;
     }
@@ -419,15 +421,19 @@
     }
 
     .dial-shell.has-selection .dial-label {
-      opacity: 0.28;
-      color: rgba(255, 255, 255, 0.55);
+      /* Option still readable (≈5:1+ on black); quieter than active, not “disabled” */
+      opacity: 1;
+      color: rgba(255, 255, 255, 0.58);
       text-shadow: none;
     }
 
     .dial-shell.has-selection .dial-label.active {
       opacity: 1;
       color: #fff;
-      text-shadow: 0 0 18px rgba(37, 209, 218, 0.45);
+      text-shadow:
+        0 0 6px rgba(37, 209, 218, 0.55),
+        0 0 16px rgba(37, 209, 218, 0.28);
+      filter: drop-shadow(0 0 8px rgba(37, 209, 218, 0.28));
     }
 
     .dial-notch {
