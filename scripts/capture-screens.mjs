@@ -71,6 +71,15 @@ async function main() {
     await shot(page, `result-${id}`);
   }
 
+  // Browse homepage with Frequency drift notification
+  for (const id of ARCHETYPES) {
+    await page.goto(`${BASE}/?screen=browse&archetype=${id}&capture=1`, {
+      waitUntil: "networkidle"
+    });
+    await page.waitForTimeout(700);
+    await shot(page, `browse-drift-${id}`);
+  }
+
   await browser.close();
   console.log(`\nDone → ${OUT}`);
 }

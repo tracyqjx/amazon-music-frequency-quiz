@@ -84,7 +84,7 @@ export const QUESTIONS = [
     text: "You are making dinner for someone you like. What is the soundtrack?",
     answers: [
       { label: "Something easy. I am singing along.", trait: "simple" },
-      { label: "Something moody. No words — just vibe.", trait: "complex" }
+      { label: "Something moody. No words, just vibe.", trait: "complex" }
     ]
   },
   {

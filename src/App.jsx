@@ -2,15 +2,27 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { QUESTIONS, getArchetypeFromAnswers, ARCHETYPE_SEED_ANSWERS } from "./data";
 import { dur, ease, screenEnter } from "./motion";
+import { isFullFlow, readFlowScope } from "./flowScope.js";
 import VinylDial from "./components/VinylDial.jsx";
 import ResultReveal from "./components/ResultReveal.jsx";
+import ShareSheet from "./components/ShareSheet.jsx";
+import BrowseHome from "./components/BrowseHome.jsx";
+import StatusBar from "./components/StatusBar.jsx";
 
 const PHONE_W = 393;
 const PHONE_H = 852;
 
-function readPreviewParams() {
+function readPreviewParams(fullFlow) {
   if (typeof window === "undefined") {
-    return { screen: "quiz", questionIndex: 0, answers: [], dialSide: null, capture: false };
+    return {
+      screen: "quiz",
+      questionIndex: 0,
+      answers: [],
+      dialSide: null,
+      capture: false,
+      openShare: false,
+      openStory: false
+    };
   }
   const params = new URLSearchParams(window.location.search);
   const screenParam = params.get("screen");
@@ -19,7 +31,38 @@ function readPreviewParams() {
   const side = params.get("side");
   const capture = params.get("capture") === "1";
 
-  if (screenParam === "result" || archetype) {
+  // Published scope: never deep-link into browse / share.
+  if (!fullFlow && (screenParam === "browse" || screenParam === "share")) {
+    const seeds =
+      (archetype && ARCHETYPE_SEED_ANSWERS[archetype]) ||
+      ARCHETYPE_SEED_ANSWERS.dreamer;
+    return {
+      screen: "result",
+      questionIndex: QUESTIONS.length - 1,
+      answers: seeds,
+      dialSide: null,
+      capture,
+      openShare: false,
+      openStory: false
+    };
+  }
+
+  if (screenParam === "browse") {
+    const seeds =
+      (archetype && ARCHETYPE_SEED_ANSWERS[archetype]) ||
+      ARCHETYPE_SEED_ANSWERS.dreamer;
+    return {
+      screen: "browse",
+      questionIndex: QUESTIONS.length - 1,
+      answers: seeds,
+      dialSide: null,
+      capture,
+      openShare: false,
+      openStory: false
+    };
+  }
+
+  if (screenParam === "result" || screenParam === "share" || archetype) {
     const seeds =
       (archetype && ARCHETYPE_SEED_ANSWERS[archetype]) ||
       ARCHETYPE_SEED_ANSWERS.igniter;
@@ -28,7 +71,9 @@ function readPreviewParams() {
       questionIndex: QUESTIONS.length - 1,
       answers: seeds,
       dialSide: null,
-      capture
+      capture,
+      openShare: fullFlow && screenParam === "share",
+      openStory: fullFlow && params.get("story") === "1"
     };
   }
 
@@ -42,7 +87,9 @@ function readPreviewParams() {
     questionIndex,
     answers: [],
     dialSide,
-    capture
+    capture,
+    openShare: false,
+    openStory: false
   };
 }
 
@@ -80,22 +127,6 @@ function useFitPhoneScale() {
   }, []);
 
   return { stageRef, appRef };
-}
-
-function StatusBar() {
-  return (
-    <div className="status-bar">
-      <div className="status-frame">
-        <div className="status-time">9:41</div>
-        <div className="dynamic-island-space" aria-hidden="true" />
-        <div className="status-levels" aria-label="Device status">
-          <img className="status-cellular" src="/assets/icons/status-cellular.svg" alt="" />
-          <img className="status-wifi" src="/assets/icons/status-wifi.svg" alt="" />
-          <img className="status-battery" src="/assets/icons/status-battery.svg" alt="" />
-        </div>
-      </div>
-    </div>
-  );
 }
 
 function TopBar({ showBack, onBack }) {
@@ -148,12 +179,14 @@ function PrimaryButton({ children, disabled, onClick, className = "" }) {
 }
 
 export default function App() {
-  const preview = useMemo(() => readPreviewParams(), []);
+  const fullFlow = useMemo(() => isFullFlow(readFlowScope()), []);
+  const preview = useMemo(() => readPreviewParams(fullFlow), [fullFlow]);
   const reduce = useReducedMotion() || preview.capture;
   const [screen, setScreen] = useState(preview.screen);
   const [questionIndex, setQuestionIndex] = useState(preview.questionIndex);
   const [answers, setAnswers] = useState(preview.answers);
   const [dialSide, setDialSide] = useState(preview.dialSide);
+  const [shareOpen, setShareOpen] = useState(Boolean(preview.openShare));
 
   const question = QUESTIONS[questionIndex];
   const result = useMemo(() => getArchetypeFromAnswers(answers), [answers]);
@@ -163,6 +196,7 @@ export default function App() {
     : screenEnter;
 
   function resetAll() {
+    setShareOpen(false);
     setScreen("quiz");
     setQuestionIndex(0);
     setAnswers([]);
@@ -209,16 +243,29 @@ export default function App() {
     }
   }
 
-  const showBack = screen === "result" || (screen === "quiz" && questionIndex > 0);
+  const showBrowse = fullFlow && screen === "browse";
+  const showShare = fullFlow && shareOpen;
+  const showBack =
+    !showShare &&
+    !showBrowse &&
+    (screen === "result" || (screen === "quiz" && questionIndex > 0));
   const { stageRef, appRef } = useFitPhoneScale();
 
   return (
     <div className="app-stage" ref={stageRef}>
-    <div className="app" ref={appRef}>
+    <div className={`app${showShare ? " is-sharing" : ""}${showBrowse ? " is-browse" : ""}`} ref={appRef}>
       <StatusBar />
-      <TopBar showBack={showBack} onBack={goBack} />
+      {!showShare && !showBrowse && <TopBar showBack={showBack} onBack={goBack} />}
 
       <AnimatePresence mode="wait">
+        {showBrowse && (
+          <BrowseHome
+            key="browse"
+            result={result}
+            onUpdateFrequency={resetAll}
+          />
+        )}
+
         {screen === "quiz" && (
           <motion.section
             key="quiz"
@@ -262,6 +309,7 @@ export default function App() {
                 rightLabel={question.answers[1].label}
                 value={dialSide}
                 onChange={setDialSide}
+                introduce={questionIndex === 0}
               />
             </div>
 
@@ -273,13 +321,27 @@ export default function App() {
           </motion.section>
         )}
 
-        {screen === "result" && (
+        {screen === "result" && !showShare && (
           <ResultReveal
             key="result"
             result={result}
             capture={preview.capture}
-            onListen={() => window.alert("In the full experience, this would open your personalized Frequency playlist on Amazon Music.")}
+            fullFlow={fullFlow}
+            onShare={fullFlow ? () => setShareOpen(true) : undefined}
+            onListen={fullFlow ? () => setScreen("browse") : undefined}
             onRetake={resetAll}
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showShare && (
+          <ShareSheet
+            key="share"
+            result={result}
+            capture={preview.capture}
+            initialStoryOpen={preview.openStory}
+            onClose={() => setShareOpen(false)}
           />
         )}
       </AnimatePresence>

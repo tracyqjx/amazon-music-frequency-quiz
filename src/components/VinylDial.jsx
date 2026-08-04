@@ -7,8 +7,11 @@ const DIAL_MAX = 38;
 const DIAL_SNAP = 18;
 const DIAL_DRAG = 0.36;
 const VINYL_SIZE = 288;
-const VINYL_TOP = 72;
-const VINYL_VISIBLE = 0.7;
+// Space under answer labels before the disc starts.
+const VINYL_TOP = 100;
+// Crop so ~70% of the white center label shows (0.7 shows nearly all of it).
+// Lower visible ratio also sits the disc lower — footer stays untouched.
+const VINYL_VISIBLE = 0.58;
 const GRIP_SIZE = 40;
 const INDICATOR_RADIUS = 100;
 const NOTCH_SIZE = 5;
@@ -39,7 +42,13 @@ function snapTarget(angle, velocity = 0) {
   return 0;
 }
 
-export default function VinylDial({ leftLabel, rightLabel, value, onChange }) {
+export default function VinylDial({
+  leftLabel,
+  rightLabel,
+  value,
+  onChange,
+  introduce = false
+}) {
   const reduce = useReducedMotion();
   const rotate = useMotionValue(0);
   const gripX = useTransform(rotate, (deg) => {
@@ -59,16 +68,47 @@ export default function VinylDial({ leftLabel, rightLabel, value, onChange }) {
   const lastT = useRef(0);
   const velocity = useRef(0);
   const animRef = useRef(null);
+  const introPlayed = useRef(false);
 
   useEffect(() => {
+    if (dragging.current) return;
+    // Don't snap during / after intro wiggle unless the user already chose.
+    if (introduce && !introPlayed.current && !value) return;
+
     const target =
       value === "left" ? -DIAL_MAX :
       value === "right" ? DIAL_MAX : 0;
+
+    if (Math.abs(rotate.get() - target) < 0.5) return;
+
     animRef.current?.stop();
-    rotate.set(target);
-  }, [value, leftLabel, rightLabel, rotate]);
+    animRef.current = animate(rotate, target, {
+      type: "tween",
+      duration: 0.38,
+      ease: ease.out
+    });
+  }, [value, leftLabel, rightLabel, rotate, introduce]);
+
+  // One-time left↔right wiggle on first question — clarifies "drag me", not play.
+  useEffect(() => {
+    if (reduce || !introduce || introPlayed.current || value) return;
+
+    const delay = window.setTimeout(() => {
+      if (dragging.current || value) return;
+      introPlayed.current = true;
+      animRef.current?.stop();
+      animRef.current = animate(rotate, [0, -14, 12, -8, 0], {
+        duration: 0.72,
+        ease: ease.out,
+        times: [0, 0.28, 0.54, 0.78, 1]
+      });
+    }, 480);
+
+    return () => window.clearTimeout(delay);
+  }, [introduce, reduce, rotate, value]);
 
   function settleTo(target) {
+    introPlayed.current = true;
     animRef.current?.stop();
     animRef.current = animate(rotate, target, {
       type: "tween",
@@ -82,7 +122,13 @@ export default function VinylDial({ leftLabel, rightLabel, value, onChange }) {
     });
   }
 
+  function selectSide(side) {
+    introPlayed.current = true;
+    onChange?.(side);
+  }
+
   function onPointerDown(event) {
+    introPlayed.current = true;
     animRef.current?.stop();
     dragging.current = true;
     setIsDragging(true);
@@ -128,8 +174,6 @@ export default function VinylDial({ leftLabel, rightLabel, value, onChange }) {
     value === "left" ? "left" :
     value === "right" ? "right" : null;
 
-  const showDots = Boolean(selected) && !isDragging;
-
   return (
     <motion.div
       className="dial-stage"
@@ -142,8 +186,11 @@ export default function VinylDial({ leftLabel, rightLabel, value, onChange }) {
         style={{ height: SHELL_HEIGHT }}
       >
         <div className="dial-labels">
-          <motion.div
+          <motion.button
+            type="button"
             className={`dial-label left${selected === "left" ? " active" : ""}`}
+            aria-pressed={selected === "left"}
+            onClick={() => selectSide("left")}
             animate={
               reduce
                 ? undefined
@@ -153,11 +200,15 @@ export default function VinylDial({ leftLabel, rightLabel, value, onChange }) {
                   }
             }
             transition={{ duration: dur.quick, ease: ease.out }}
+            whileTap={reduce ? undefined : { scale: 0.98 }}
           >
             {leftLabel}
-          </motion.div>
-          <motion.div
+          </motion.button>
+          <motion.button
+            type="button"
             className={`dial-label right${selected === "right" ? " active" : ""}`}
+            aria-pressed={selected === "right"}
+            onClick={() => selectSide("right")}
             animate={
               reduce
                 ? undefined
@@ -167,9 +218,10 @@ export default function VinylDial({ leftLabel, rightLabel, value, onChange }) {
                   }
             }
             transition={{ duration: dur.quick, ease: ease.out }}
+            whileTap={reduce ? undefined : { scale: 0.98 }}
           >
             {rightLabel}
-          </motion.div>
+          </motion.button>
         </div>
 
         <motion.div
@@ -214,7 +266,7 @@ export default function VinylDial({ leftLabel, rightLabel, value, onChange }) {
         </motion.div>
 
         <motion.div
-          className={`vinyl-grip${selected ? " is-active" : ""}`}
+          className={`vinyl-grip${selected ? " is-active" : ""}${!selected && !isDragging ? " is-idle" : ""}`}
           aria-hidden="true"
           style={{
             left: "50%",
@@ -226,31 +278,10 @@ export default function VinylDial({ leftLabel, rightLabel, value, onChange }) {
             x: gripX,
             y: gripY
           }}
-          animate={{ scale: isDragging ? 1.08 : selected ? 1.04 : 1 }}
+          animate={{ scale: isDragging ? 1.1 : selected ? 1.05 : 1 }}
           transition={{ duration: dur.micro, ease: ease.out }}
         >
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span
-              key={showDots ? "dot" : "bars"}
-              className="vinyl-grip-swap"
-              initial={{ opacity: 0, scale: 0.7 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.7 }}
-              transition={{ duration: dur.micro, ease: ease.out }}
-            >
-              <svg className="vinyl-grip-icon" viewBox="0 0 24 24" aria-hidden="true">
-                {showDots ? (
-                  <circle cx="12" cy="12" r="3" fill="currentColor" />
-                ) : (
-                  <>
-                    <rect x="5" y="7" width="2.5" height="10" rx="1.25" fill="currentColor" />
-                    <rect x="10.75" y="4" width="2.5" height="16" rx="1.25" fill="currentColor" />
-                    <rect x="16.5" y="7" width="2.5" height="10" rx="1.25" fill="currentColor" />
-                  </>
-                )}
-              </svg>
-            </motion.span>
-          </AnimatePresence>
+          <span className="vinyl-grip-bead" aria-hidden="true" />
         </motion.div>
       </div>
 
@@ -263,7 +294,7 @@ export default function VinylDial({ leftLabel, rightLabel, value, onChange }) {
           exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
           transition={{ duration: dur.micro, ease: ease.out }}
         >
-          {selected ? "Selected · Continue when ready" : "Drag the handle to choose"}
+          {selected ? "Selected · Continue when ready" : "Drag the handle or tap an answer"}
         </motion.p>
       </AnimatePresence>
     </motion.div>
