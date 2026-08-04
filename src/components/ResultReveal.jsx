@@ -3,6 +3,9 @@ import { motion, useReducedMotion } from "framer-motion";
 import { dur, ease, fadeUp } from "../motion";
 import FrequencyOrbit from "./FrequencyOrbit.jsx";
 
+const LISTEN_PLACEHOLDER =
+  "In the full experience, this would open your personalized Frequency playlist on Amazon Music.";
+
 const ResultReveal = forwardRef(function ResultReveal(
   { result, onListen, onRetake, onShare, capture = false, fullFlow = false },
   ref
@@ -11,6 +14,14 @@ const ResultReveal = forwardRef(function ResultReveal(
 
   const alsoInYou = (result.leans || []).slice(1);
   const copyDelay = reduce ? 0 : 0.55;
+
+  function handleListen() {
+    if (fullFlow && onListen) {
+      onListen();
+      return;
+    }
+    window.alert(LISTEN_PLACEHOLDER);
+  }
 
   return (
     <motion.section
@@ -74,48 +85,36 @@ const ResultReveal = forwardRef(function ResultReveal(
         animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
         transition={{ delay: reduce ? 0 : 0.9, duration: dur.standard, ease: ease.out }}
       >
-        {fullFlow ? (
-          <>
-            <div className="result-actions">
-              <motion.button
-                className="btn-secondary btn-share"
-                type="button"
-                onClick={onShare}
-                whileTap={{ scale: 0.98 }}
-                transition={{ duration: dur.micro, ease: ease.out }}
-              >
-                Share
-              </motion.button>
-              <motion.button
-                className="btn-primary"
-                type="button"
-                onClick={onListen}
-                whileTap={{ scale: 0.98 }}
-                transition={{ duration: dur.micro, ease: ease.out }}
-              >
-                Play your Frequency
-              </motion.button>
-            </div>
+        <div className="result-actions">
+          {fullFlow && (
             <motion.button
-              className="btn-text"
+              className="btn-secondary btn-share"
               type="button"
-              onClick={onRetake}
-              whileTap={{ opacity: 0.7 }}
+              onClick={onShare}
+              whileTap={{ scale: 0.98 }}
+              transition={{ duration: dur.micro, ease: ease.out }}
             >
-              Retake quiz
+              Share
             </motion.button>
-          </>
-        ) : (
+          )}
           <motion.button
             className="btn-primary"
             type="button"
-            onClick={onRetake}
+            onClick={handleListen}
             whileTap={{ scale: 0.98 }}
             transition={{ duration: dur.micro, ease: ease.out }}
           >
-            Retake quiz
+            Play your Frequency
           </motion.button>
-        )}
+        </div>
+        <motion.button
+          className="btn-text"
+          type="button"
+          onClick={onRetake}
+          whileTap={{ opacity: 0.7 }}
+        >
+          Retake quiz
+        </motion.button>
       </motion.div>
     </motion.section>
   );

@@ -14,7 +14,8 @@ const VINYL_TOP = 100;
 const VINYL_VISIBLE = 0.58;
 const GRIP_SIZE = 40;
 const INDICATOR_RADIUS = 100;
-const NOTCH_SIZE = 5;
+const NOTCH_SIZE = 6;
+const NOTCH_HIT = 36;
 const GRIP_RADIUS = INDICATOR_RADIUS;
 const SHELL_HEIGHT = Math.round(VINYL_TOP + VINYL_SIZE * VINYL_VISIBLE);
 const VINYL_CENTER_Y = VINYL_TOP + VINYL_SIZE / 2;
@@ -30,8 +31,11 @@ function notchStyle(angleDeg) {
     top: VINYL_CENTER_Y - GRIP_RADIUS * Math.cos(rad),
     width: NOTCH_SIZE,
     height: NOTCH_SIZE,
-    marginLeft: -NOTCH_SIZE / 2,
-    marginTop: -NOTCH_SIZE / 2
+    padding: (NOTCH_HIT - NOTCH_SIZE) / 2,
+    marginLeft: -NOTCH_HIT / 2,
+    marginTop: -NOTCH_HIT / 2,
+    boxSizing: "content-box",
+    backgroundClip: "content-box"
   };
 }
 
@@ -128,6 +132,8 @@ export default function VinylDial({
   }
 
   function onPointerDown(event) {
+    event.preventDefault();
+    event.stopPropagation();
     introPlayed.current = true;
     animRef.current?.stop();
     dragging.current = true;
@@ -169,6 +175,13 @@ export default function VinylDial({
     try { event.currentTarget.releasePointerCapture?.(event.pointerId); } catch (_) {}
     settleTo(snapTarget(rotate.get(), velocity.current));
   }
+
+  const dragHandlers = {
+    onPointerDown,
+    onPointerMove,
+    onPointerUp,
+    onPointerCancel: onPointerUp
+  };
 
   const selected =
     value === "left" ? "left" :
@@ -225,22 +238,7 @@ export default function VinylDial({
         </div>
 
         <motion.div
-          className={`dial-notch left${selected === "left" ? " active" : ""}`}
-          style={notchStyle(-DIAL_MAX)}
-          aria-hidden="true"
-          animate={{ scale: selected === "left" ? 1.35 : 1 }}
-          transition={{ duration: dur.quick, ease: ease.out }}
-        />
-        <motion.div
-          className={`dial-notch right${selected === "right" ? " active" : ""}`}
-          style={notchStyle(DIAL_MAX)}
-          aria-hidden="true"
-          animate={{ scale: selected === "right" ? 1.35 : 1 }}
-          transition={{ duration: dur.quick, ease: ease.out }}
-        />
-
-        <motion.div
-          className={`vinyl${selected === "left" ? " is-locked-left" : ""}${selected === "right" ? " is-locked-right" : ""}`}
+          className={`vinyl${isDragging ? " is-dragging" : ""}${selected === "left" ? " is-locked-left" : ""}${selected === "right" ? " is-locked-right" : ""}`}
           style={{ rotate, width: VINYL_SIZE, height: VINYL_SIZE, top: VINYL_TOP, marginLeft: -VINYL_SIZE / 2 }}
           role="slider"
           aria-valuemin={-1}
@@ -248,10 +246,7 @@ export default function VinylDial({
           aria-valuenow={selected === "left" ? -1 : selected === "right" ? 1 : 0}
           aria-label="Spin the vinyl to choose an answer"
           tabIndex={0}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
+          {...dragHandlers}
           onKeyDown={(event) => {
             if (event.key === "ArrowLeft") {
               event.preventDefault();
@@ -266,8 +261,8 @@ export default function VinylDial({
         </motion.div>
 
         <motion.div
-          className={`vinyl-grip${selected ? " is-active" : ""}${!selected && !isDragging ? " is-idle" : ""}`}
-          aria-hidden="true"
+          className={`vinyl-grip${selected ? " is-active" : ""}${!selected && !isDragging ? " is-idle" : ""}${isDragging ? " is-dragging" : ""}`}
+          role="presentation"
           style={{
             left: "50%",
             top: VINYL_CENTER_Y,
@@ -276,13 +271,38 @@ export default function VinylDial({
             marginLeft: -GRIP_SIZE / 2,
             marginTop: -GRIP_SIZE / 2,
             x: gripX,
-            y: gripY
+            y: gripY,
+            touchAction: "none"
           }}
           animate={{ scale: isDragging ? 1.1 : selected ? 1.05 : 1 }}
           transition={{ duration: dur.micro, ease: ease.out }}
+          {...dragHandlers}
         >
           <span className="vinyl-grip-bead" aria-hidden="true" />
         </motion.div>
+
+        <motion.button
+          type="button"
+          className={`dial-notch left${selected === "left" ? " active" : ""}`}
+          style={notchStyle(-DIAL_MAX)}
+          aria-label="Choose left answer"
+          aria-pressed={selected === "left"}
+          onClick={() => selectSide("left")}
+          animate={{ scale: selected === "left" ? 1.12 : 1 }}
+          transition={{ duration: dur.quick, ease: ease.out }}
+          whileTap={reduce ? undefined : { scale: 0.92 }}
+        />
+        <motion.button
+          type="button"
+          className={`dial-notch right${selected === "right" ? " active" : ""}`}
+          style={notchStyle(DIAL_MAX)}
+          aria-label="Choose right answer"
+          aria-pressed={selected === "right"}
+          onClick={() => selectSide("right")}
+          animate={{ scale: selected === "right" ? 1.12 : 1 }}
+          transition={{ duration: dur.quick, ease: ease.out }}
+          whileTap={reduce ? undefined : { scale: 0.92 }}
+        />
       </div>
 
       <AnimatePresence mode="wait" initial={false}>

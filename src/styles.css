@@ -432,23 +432,40 @@
 
     .dial-notch {
       position: absolute;
+      z-index: 5;
+      margin: 0;
+      border: 0;
+      /* Radius follows the full hit box; background only paints the 6px content box */
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.16);
-      z-index: 4;
-      pointer-events: none;
-      transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
+      background: rgba(255, 255, 255, 0.55);
+      background-clip: content-box;
+      box-shadow: none;
+      cursor: pointer;
+      pointer-events: auto;
+      -webkit-tap-highlight-color: transparent;
+      appearance: none;
+      -webkit-appearance: none;
+      transition: background 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease, transform 0.25s ease;
     }
 
     .dial-shell.has-selection .dial-notch:not(.active) {
-      opacity: 0.35;
-      box-shadow: none;
+      opacity: 0.4;
     }
 
     .dial-notch.active {
       background: var(--color-accent);
+      background-clip: content-box;
       box-shadow: 0 0 8px rgba(37, 209, 218, 0.75);
       transform: scale(1.15);
-      opacity: 1;
+    }
+
+    .dial-notch:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+
+    .dial-notch:focus:not(:focus-visible) {
+      outline: none;
     }
 
     .vinyl {
@@ -497,7 +514,7 @@
       position: absolute;
       left: 50%;
       border-radius: 50%;
-      z-index: 3;
+      z-index: 6;
       display: grid;
       place-items: center;
       background: rgba(255, 255, 255, 0.18);
@@ -506,7 +523,14 @@
         0 0 0 5px rgba(255, 255, 255, 0.14),
         0 4px 14px rgba(0, 0, 0, 0.4),
         0 0 18px rgba(255, 255, 255, 0.16);
-      pointer-events: none;
+      pointer-events: auto;
+      cursor: grab;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .vinyl-grip.is-dragging {
+      cursor: grabbing;
     }
 
     .vinyl-grip-bead {
@@ -2451,13 +2475,4 @@
 .app.onboarding-flow .app-bar-action.trailing {
   visibility: hidden;
   pointer-events: none;
-}
-
-.dial-notch {
-  position: absolute;
-  border-radius: 50%;
-  z-index: 4;
-  pointer-events: none;
-  background: rgba(255, 255, 255, 0.16);
-  transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
 }
